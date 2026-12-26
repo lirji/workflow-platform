@@ -142,9 +142,9 @@ export default function TasksPage() {
     { title: '办理人', dataIndex: 'assignee', render: (v: string | null) => v || '—' },
     { title: '候选组', dataIndex: 'candidateGroups', render: (g: string[]) => g?.map((x) => <Tag key={x}>{x}</Tag>) },
     {
-      title: '创建时间',
+      title: '创建时间（北京时间）',
       dataIndex: 'createTimeEpochMs',
-      render: (v: number | null) => (v ? new Date(v).toLocaleString('zh-CN') : '-'),
+      render: (v: number | null) => (v != null ? new Date(v).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false }) : '-'),
     },
     {
       title: '操作',
@@ -222,7 +222,7 @@ export default function TasksPage() {
         rowKey="taskId"
         columns={columns}
         dataSource={rows}
-        scroll={{ x: 960 }}
+        scroll={{ x: 1100 }}
         pagination={{
           current: page + 1,
           pageSize: size,
@@ -237,7 +237,7 @@ export default function TasksPage() {
     <>
       <PageHeader
         title="待办中心"
-        description={`${copy.pageDescription} · 租户 ${tenantId} · 当前会话租户下全部流程 · 待办理 → 处理中(等业务 ACK) → 已落地`}
+        description={`${copy.pageDescription} · 租户 ${tenantId} · ${definitionKey ? '已按流程筛选' : '全部流程'}`}
         extra={
           <Button icon={<ReloadOutlined />} onClick={() => query.refetch()} loading={query.isFetching}>
             刷新

@@ -249,3 +249,11 @@ body {
   stroke-width: 2.5px !important;
   fill: #fef3f2 !important;
 }
+
+.workflow-field { display: grid; gap: 6px; width: min(216px, 100%); min-width: 180px; }
+.workflow-field > span:first-child { color: #475569; font-weight: 500; }
+.workflow-filters .ant-tag { line-height: 30px; margin: 0; padding-inline: 12px; }
+@media (max-width: 600px) {
+  .workflow-filters .ant-space-item:has(.workflow-field) { width: 100%; }
+  .workflow-field { width: 100%; min-width: 0; }
+}

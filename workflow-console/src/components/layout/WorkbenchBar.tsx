@@ -59,6 +59,7 @@ export default function WorkbenchBar() {
 
   return (
     <div
+      className="workflow-filters"
       style={{
         marginBottom: 16,
         padding: '12px 16px',
@@ -67,26 +68,28 @@ export default function WorkbenchBar() {
         borderRadius: 8,
       }}
     >
-      <Space wrap size={12} style={{ width: '100%' }}>
+      <Space wrap align="end" size={12} style={{ width: '100%' }}>
         <Tag color="blue">租户 {tenantId}</Tag>
-        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-          会话租户来自环境，不随流程筛选变化。审方要 his，SKU 上线要等于货主；不在同一会话时改环境重建，不要手改请求头。
-        </Typography.Text>
+        <div className="workflow-field">
+          <span>流程定义</span>
         <Select
           aria-label="流程定义"
-          style={{ minWidth: 180 }}
+          style={{ width: '100%' }}
           value={filters.definitionKey ?? ''}
           options={options}
           loading={defsQuery.isLoading}
           onChange={(v) => replaceFilters({ definitionKey: v || undefined, businessKey: undefined, page: undefined })}
         />
+        </div>
+        <div className="workflow-field">
+          <span>{businessKeyLabel(filters.definitionKey)}</span>
         <Input
           allowClear
           aria-label={businessKeyLabel(filters.definitionKey)}
           prefix={<SearchOutlined />}
           placeholder={`${businessKeyLabel(filters.definitionKey)} 筛选`}
           value={bkDraft}
-          style={{ width: 240 }}
+          style={{ width: '100%' }}
           onChange={(e) => setBkDraft(e.target.value)}
           onPressEnter={() => replaceFilters({ businessKey: bkDraft.trim() || undefined, page: undefined })}
           onBlur={() => {
@@ -95,6 +98,12 @@ export default function WorkbenchBar() {
             }
           }}
         />
+        </div>
+        <Button disabled={!filters.definitionKey && !filters.businessKey && !bkDraft}
+          onClick={() => {
+            setBkDraft('')
+            replaceFilters({ definitionKey: undefined, businessKey: undefined, page: undefined })
+          }}>重置筛选</Button>
         <Button icon={<CopyOutlined />} onClick={() => void copyLink()}>
           复制链接
         </Button>
