@@ -22,21 +22,26 @@ class RxReviewBpmnModelTest {
 
     @Autowired RepositoryService repositoryService;
 
+    private String deploymentId;
+
     @AfterEach
     void cleanup() {
-        repositoryService.createDeploymentQuery().list()
-                .forEach(d -> repositoryService.deleteDeployment(d.getId(), true));
+        // 保留启动时预置的同租户流程，避免影响共享测试上下文。
+        if (deploymentId != null) {
+            repositoryService.deleteDeployment(deploymentId, true);
+        }
     }
 
     @Test
     void rxReviewBpmnDeploysWithExpectedStructure() {
-        repositoryService.createDeployment()
+        deploymentId = repositoryService.createDeployment()
                 .name("his-rx-review-v1")
                 .addClasspathResource("bpmn/his-rx-review-v1.bpmn20.xml")
                 .tenantId("his")
-                .deploy();
+                .deploy().getId();
 
         ProcessDefinition def = repositoryService.createProcessDefinitionQuery()
+                .deploymentId(deploymentId)
                 .processDefinitionKey("hisRxReview").processDefinitionTenantId("his").singleResult();
         assertThat(def).isNotNull();
 
