@@ -34,10 +34,12 @@ export default function DlqPanel() {
   const replayAllMut = useReplayAllDlq()
   const rows = useMemo(() => query.data ?? [], [query.data])
 
+  const replayBusy = replayMut.isPending || replayAllMut.isPending
+
   const confirmReplay = (rec: DlqRecord) => {
     modal.confirm({
       title: '确认重放该死信?',
-      content: '重放将把原始消息投回原 topic,由原监听器重新处理(幂等安全),处理经异步最终一致。',
+      content: <span style={{ overflowWrap: 'anywhere' }}>将死信 #{rec.id} 投回 {rec.originalTopic}。消费者将异步处理消息。</span>,
       okText: '确认重放',
       cancelText: '取消',
       onOk: async () => {
@@ -56,18 +58,23 @@ export default function DlqPanel() {
 
   const confirmReplayAll = () => {
     modal.confirm({
-      title: '确认批量重放当前所有待重放死信?',
-      content: '将重放当前所有 NEW 死信(后端上限 500 条),集中投回原 topic 由监听幂等消费,异步最终一致。',
-      okText: '确认全部重放',
+      title: '确认跨租户批量重放？',
+      content: (
+        <Space direction="vertical">
+          <Typography.Text>列表显示 {rows.length} 条。提交时将从全平台待重放队列中读取最多 500 条，可能包含列表外的消息。</Typography.Text>
+          <Typography.Text type="secondary">消息会投回各自的原始主题，消费者将异步处理。只需处理个别消息时，请取消并使用行内重放。</Typography.Text>
+        </Space>
+      ),
+      okText: '确认批量重放',
       okButtonProps: { danger: true },
       cancelText: '再想想',
       onOk: async () => {
         try {
           const { replayed } = await replayAllMut.mutateAsync()
-          message.info(replayed > 0 ? `已受理重放 ${replayed} 条(异步最终一致)` : '无可重放死信')
+          message.info(replayed > 0 ? `已投回 ${replayed} 条，等待消费者处理` : '无可重放死信')
           burst.start()
         } catch (e) {
-          message.error(opErrorText(e))
+          message.error('部分消息可能已投回，请核对待重放和已重放列表后再操作。')
           void query.refetch()
         }
       },
@@ -91,7 +98,7 @@ export default function DlqPanel() {
       width: 160,
       render: (_: unknown, r) => (
         <Space size={4}>
-          <Button type="link" size="small" disabled={r.status !== 'NEW'} onClick={() => confirmReplay(r)}>
+          <Button type="link" size="small" disabled={replayBusy || r.status !== 'NEW'} onClick={() => confirmReplay(r)}>
             重放
           </Button>
           <Button type="link" size="small" onClick={() => setDetail({ title: `payload · ${r.originalTopic}`, content: prettyJson(r.payload) })}>
@@ -114,7 +121,7 @@ export default function DlqPanel() {
         type="info"
         showIcon
         style={{ marginBottom: 16 }}
-        message="DLQ 为全平台视角(不区分租户,不按流程过滤);重放/批量重放均为异步最终一致,结果以列表刷新为准。仅显示前 100 条。"
+        message="全平台死信 · 跨租户，列表最多显示 100 条。批量重放最多处理 500 条待重放消息。"
       />
       <Space style={{ marginBottom: 16 }} wrap>
         <Segmented
@@ -129,10 +136,10 @@ export default function DlqPanel() {
           <Button
             danger
             onClick={confirmReplayAll}
-            disabled={isMobile || status !== 'NEW' || rows.length === 0}
+            disabled={isMobile || query.isError || replayBusy || status !== 'NEW' || rows.length === 0}
             loading={replayAllMut.isPending}
           >
-            全部重放
+            批量重放
           </Button>
         </Tooltip>
         <Button icon={<ReloadOutlined />} onClick={() => query.refetch()} loading={query.isFetching}>

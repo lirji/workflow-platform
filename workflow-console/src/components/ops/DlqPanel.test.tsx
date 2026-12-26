@@ -3,7 +3,8 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../../test/renderWithProviders'
 import DlqPanel from './DlqPanel'
-import { listDlq, replayDlq } from '../../api/dlq'
+import { setViewport } from '../../test/viewport'
+import { listDlq, replayDlq, replayAllDlq } from '../../api/dlq'
 import type { DlqRecord } from '../../api/types'
 
 vi.mock('../../api/dlq', () => ({
@@ -25,9 +26,27 @@ const rec: DlqRecord = {
   replayedAtEpochMs: null,
 }
 
-afterEach(() => vi.clearAllMocks())
+afterEach(() => { setViewport(false); vi.clearAllMocks() })
 
 describe('DlqPanel 重放流', () => {
+  it('批量重放说明全局范围，取消不请求，确认只发送一次', async () => {
+    setViewport(true)
+    mockedList.mockResolvedValue([rec])
+    vi.mocked(replayAllDlq).mockResolvedValue({ replayed: 120 })
+    const user = userEvent.setup()
+    renderWithProviders(<DlqPanel />)
+    await screen.findByText(rec.originalTopic)
+    const batch = screen.getByRole('button', { name: '批量重放' })
+    await user.click(batch)
+    expect(await screen.findByText(/列表显示 1 条.*全平台.*500 条/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '再想想' }))
+    expect(replayAllDlq).not.toHaveBeenCalled()
+    await user.click(batch)
+    await user.click(await screen.findByRole('button', { name: '确认批量重放' }))
+    expect(await screen.findByText(/已投回 120 条/)).toBeInTheDocument()
+    expect(replayAllDlq).toHaveBeenCalledTimes(1)
+  })
+
   it('重放确认 → 调用 replayDlq(id),提示"已重放",绝不"已完成"', async () => {
     mockedList.mockResolvedValue([rec])
     mockedReplay.mockResolvedValue({ id: 7, status: 'REPLAYED' })
