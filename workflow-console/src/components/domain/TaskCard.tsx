@@ -17,7 +17,7 @@ export default function TaskCard({ task, onReview }: { task: TaskView; onReview:
         </Typography.Text>
         <Space wrap>{task.candidateGroups?.map((g) => <Tag key={g}>{g}</Tag>)}</Space>
         <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-          {task.createTimeEpochMs ? new Date(task.createTimeEpochMs).toLocaleString('zh-CN') : '-'}
+          {task.createTimeEpochMs != null ? new Date(task.createTimeEpochMs).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false }) + '（北京时间）' : '-'}
         </Typography.Text>
         <Button type="primary" block style={{ minHeight: 44 }} onClick={() => onReview(task)}>
           办理

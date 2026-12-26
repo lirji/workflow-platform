@@ -257,3 +257,16 @@ body {
   .workflow-filters .ant-space-item:has(.workflow-field) { width: 100%; }
   .workflow-field { width: 100%; min-width: 0; }
 }
+
+.modeler-tools { width: 100%; padding: 12px; background: white; border: 1px solid #e1e7f0; border-radius: 10px; }
+.modeler-tools .ant-space-item { max-width: 100%; }
+.ant-drawer-body .ant-descriptions-item-content, .ant-modal-body .mono, .ant-table-cell .mono { overflow-wrap: anywhere; }
+.ant-drawer-body .ant-descriptions-item-label { width: 32%; }
+.ant-drawer-footer .ant-btn { min-height: 40px; min-width: 92px; }
+.ant-drawer-body .ant-form-item-label label { font-weight: 600; }
+.ant-table-tbody tr:focus-within > td.ant-table-cell { background: #eff5ff; }
+@media (max-width: 600px) {
+  .ant-drawer .ant-drawer-body { padding: 16px; }
+  .ant-drawer .ant-drawer-footer { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .modeler-tools .ant-btn { min-height: 42px; }
+}

@@ -82,18 +82,32 @@ export default function ReviewDrawer({ open, task, onClose, onSubmitted, onSyncS
     }
   }
 
+  const requestClose = () => {
+    if (mutation.isPending) return
+    const values = form.getFieldsValue()
+    if (!(values.decision !== 'PASS' || values.opinion)) return onClose()
+    modal.confirm({
+      title: '放弃未提交的办理内容？',
+      content: task?.businessKey,
+      okText: '放弃内容',
+      cancelText: '继续填写',
+      okButtonProps: { danger: true },
+      onOk: onClose,
+    })
+  }
+
   return (
     <Drawer
       title={copy.drawerTitle}
       open={open}
-      onClose={onClose}
+      onClose={requestClose}
       width={isMobile ? '100%' : 520}
       height={isMobile ? '100%' : undefined}
       placement={isMobile ? 'bottom' : 'right'}
       destroyOnClose
       footer={
         <Space style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <Button onClick={onClose}>取消</Button>
+          <Button onClick={requestClose} disabled={mutation.isPending}>取消</Button>
           <Button type="primary" loading={mutation.isPending} onClick={submit} style={{ minHeight: 44 }}>
             提交
           </Button>
@@ -102,7 +116,7 @@ export default function ReviewDrawer({ open, task, onClose, onSubmitted, onSyncS
     >
       {task && (
         <>
-          <Descriptions column={1} size="small" style={{ marginBottom: 16 }}>
+          <Descriptions bordered column={1} size="small" style={{ marginBottom: 16 }}>
             <Descriptions.Item label={`${copy.businessKeyLabel}(businessKey)`}>
               <span className="mono">{task.businessKey}</span>
             </Descriptions.Item>
@@ -111,7 +125,7 @@ export default function ReviewDrawer({ open, task, onClose, onSubmitted, onSyncS
               {task.candidateGroups?.map((g) => <Tag key={g}>{g}</Tag>)}
             </Descriptions.Item>
           </Descriptions>
-          <Form form={form} layout="vertical" requiredMark>
+          <Form form={form} layout="vertical" requiredMark disabled={mutation.isPending}>
             <Form.Item name="decision" label={copy.decisionLabel} rules={[{ required: true }]}>
               <Radio.Group>
                 <Radio.Button value="PASS">通过</Radio.Button>

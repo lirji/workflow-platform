@@ -41,7 +41,7 @@ export default function ModelerToolbar({
     .map((d) => ({ value: d.key, label: `${d.key}${d.name ? ` (${d.name})` : ''}` }))
 
   return (
-    <Space style={{ marginBottom: 16 }} wrap>
+    <Space className="modeler-tools" style={{ marginBottom: 16 }} wrap>
       <Button icon={<FileAddOutlined />} onClick={onNew}>
         新建流程
       </Button>
@@ -57,13 +57,13 @@ export default function ModelerToolbar({
         suffixIcon={<FolderOpenOutlined />}
       />
       <Tooltip title="撤销 (Ctrl+Z)">
-        <Button icon={<UndoOutlined />} disabled={!canUndo} onClick={onUndo} />
+        <Button aria-label="撤销" icon={<UndoOutlined />} disabled={!canUndo} onClick={onUndo} />
       </Tooltip>
       <Tooltip title="重做 (Ctrl+Y)">
-        <Button icon={<RedoOutlined />} disabled={!canRedo} onClick={onRedo} />
+        <Button aria-label="重做" icon={<RedoOutlined />} disabled={!canRedo} onClick={onRedo} />
       </Tooltip>
       <Tooltip title="适配窗口">
-        <Button icon={<ExpandOutlined />} onClick={onZoomFit} />
+        <Button aria-label="适应画布" icon={<ExpandOutlined />} onClick={onZoomFit} />
       </Tooltip>
     </Space>
   )
