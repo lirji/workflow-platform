@@ -1,10 +1,19 @@
 import type { AxiosError } from 'axios'
 import type { ApiError } from './types'
 
-/** 读后端错误 body 的 message(评审 C5:不直吐后端串/堆栈),缺失时退回 axios message / 兜底文案。 */
+/** 网关超时或服务故障不能证明写入失败，也不应展示服务内部异常。 */
 export function errMsg(e: unknown, fallback = '请求失败'): string {
   const ax = e as AxiosError<ApiError> | undefined
-  return ax?.response?.data?.message || ax?.message || fallback
+  const status = ax?.response?.status
+  if (e instanceof Error && !ax?.isAxiosError && !status && !ax?.code) return e.message || fallback
+  if (status === 401) return '登录已失效，请重新登录'
+  if (status === 403) return '当前账号没有访问权限'
+  if (status === 429) return '请求过于频繁，请稍后再试'
+  if (status === 408 || ax?.code === 'ECONNABORTED' || ax?.code === 'ETIMEDOUT') return '请求超时，请刷新核对最新状态'
+  if (status !== undefined && status >= 500) return '服务暂时不可用，请稍后刷新核对状态'
+  if (ax?.code === 'ERR_NETWORK') return '网络连接中断，请检查网络并刷新核对状态'
+  const detail = ax?.response?.data?.message
+  return typeof detail === 'string' && detail.trim() ? detail : fallback
 }
 
 /** 取 HTTP 状态码(用于 409/400 分支)。 */

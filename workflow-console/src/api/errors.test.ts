@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { opErrorText, statusOf } from './errors'
+import { errMsg, opErrorText, statusOf } from './errors'
 
 const err = (status: number, message?: string) => ({ response: { status, data: message ? { message } : {} } })
 
@@ -16,5 +16,18 @@ describe('opErrorText 运维错误映射', () => {
   })
   it('statusOf 取状态码', () => {
     expect(statusOf(err(404))).toBe(404)
+  })
+})
+
+describe('请求反馈', () => {
+  it('服务故障不展示内部异常', () => {
+    expect(errMsg(err(503, 'SQL exception'))).toBe('服务暂时不可用，请稍后刷新核对状态')
+  })
+  it('超时不承诺办理未生效', () => {
+    expect(errMsg({ code: 'ECONNABORTED' })).toContain('核对')
+    expect(errMsg({ message: 'Network Error' }, '请核对状态')).toBe('请核对状态')
+  })
+  it('保留明确的业务校验反馈', () => {
+    expect(errMsg(err(400, '缺少办理意见'))).toBe('缺少办理意见')
   })
 })

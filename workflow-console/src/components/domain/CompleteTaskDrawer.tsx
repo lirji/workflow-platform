@@ -74,7 +74,7 @@ export default function CompleteTaskDrawer({ open, task, onClose, onSubmitted, o
       onClose()
     } catch (e) {
       if (statusOf(e) === 409) message.warning('该任务已被处理或状态已变更,请刷新后重试')
-      else message.error(errMsg(e, '办理失败,请重试(未落地,可重试)'))
+      else message.error(errMsg(e, '未能确认办理结果，请先刷新待办核对状态'))
     }
   }
 
